@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>クアトロ 打刻</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#222;--sub:#666;--line:#ddd;--green:#1e9e57;--yellow:#e0a800;--blue:#2366c9;--red:#d33;--gray:#8a8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:#e9e6df;color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.trial{background:#fff3c4;color:#6b5200;font-size:13px;padding:4px 12px;text-align:center}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.hidden{display:none!important}
+/* 打刻画面 */
+#punch{min-height:calc(100vh - 26px);display:flex;flex-direction:column;align-items:center;padding:20px 16px}
+.clock{font-size:64px;font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.date{color:var(--sub);font-size:20px}
+.storebadge{display:inline-block;background:#222;color:#fff;border-radius:20px;padding:4px 16px;font-size:16px;margin:8px 0}
+.numbox{font-size:48px;font-weight:700;letter-spacing:8px;min-height:72px;margin:10px 0;border-bottom:3px solid #222;min-width:220px;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,100px);gap:12px;margin-top:10px}
+.pad button{height:80px;font-size:34px;font-weight:700;background:#fff;box-shadow:0 2px 0 #ccc}
+.who{font-size:40px;font-weight:700;margin:16px 0 4px}
+.state{color:var(--sub);font-size:20px;margin-bottom:16px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(150px,240px));gap:16px}
+.acts button{height:110px;font-size:30px;font-weight:700;color:#fff}
+.b-in{background:var(--green)}.b-bs{background:var(--yellow)}.b-be{background:#b98a00}.b-out{background:var(--blue)}
+.b-back{background:#ccc;color:#222!important}
+.routes{display:flex;flex-direction:column;gap:14px;width:min(520px,100%)}
+.routes button{height:90px;font-size:28px;font-weight:700;background:var(--green);color:#fff}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;z-index:50;padding:20px}
+.overlay .big{font-size:52px;font-weight:800;line-height:1.3}
+.overlay .small{font-size:26px;margin-top:12px}
+.overlay button{margin-top:30px;font-size:24px;background:rgba(255,255,255,.25);color:#fff;border:2px solid #fff;padding:14px 30px}
+.ask{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.ask h2{margin:0 0 10px;font-size:26px}
+.ask input[type=time]{font-size:36px;padding:8px 12px;margin:12px 0}
+.ask .row{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.ask .row button{font-size:22px;padding:14px 24px}
+.footer{margin-top:auto;padding-top:24px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.footer button{font-size:14px;padding:8px 12px;background:transparent;color:var(--sub);text-decoration:underline}
+/* 管理・自分の記録 */
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:18px;margin:4px 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{padding:8px 12px;font-size:15px}
+.tabs button.on{background:#222;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+th{background:#faf8f3;font-weight:600;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;margin:1px 2px;white-space:nowrap}
+.t-red{background:#fde2e2;color:#a01818}.t-yel{background:#fff1c2;color:#7a5a00}.t-blu{background:#e1ecfb;color:#1d4f9c}.t-gry{background:#eee;color:#555}.t-grn{background:#dcf3e5;color:#16653a}
+.btn-s{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn-p{background:#222;color:#fff}
+.btn-g{background:var(--green);color:#fff}
+.btn-r{background:var(--red);color:#fff}
+.formrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.note{color:var(--sub);font-size:13px}
+.scroll{overflow-x:auto}
+tr.retired td{color:#999;background:#f3f3f3}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fbf7ec}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;max-width:90%;font-size:14px}
+@media print{.noprint,.trial{display:none!important}body{background:#fff}.card{box-shadow:none}}
+@media (max-width:600px){.clock{font-size:46px}.pad{grid-template-columns:repeat(3,84px)}.acts{grid-template-columns:1fr 1fr}.acts button{height:90px;font-size:24px}.overlay .big{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="trial noprint">お試しモード：記録はこの端末の中だけに保存されます（本番はGoogleスプレッドシートに保存）</div>
+
+<!-- 打刻画面（店のタブレット） -->
+<div id="punch" class="hidden">
+  <div class="date" id="pDate"></div>
+  <div class="clock" id="pClock"></div>
+  <div class="storebadge" id="pStore"></div>
+  <div id="pStep"></div>
+  <div class="footer noprint">
+    <button onclick="go('me')">自分の記録を見る</button>
+    <button onclick="go('admin')">管理画面</button>
+  </div>
+</div>
+
+<!-- この端末は未登録 -->
+<div id="home" class="hidden wrap">
+  <div class="card" style="text-align:center">
+    <h1>クアトロ 打刻</h1>
+    <p>この端末は打刻用に登録されていません。</p>
+    <div class="formrow" style="justify-content:center">
+      <button class="btn-p" onclick="go('me')">自分の記録を見る・催事の打刻</button>
+      <button onclick="go('admin')">管理画面</button>
+    </div>
+    <p class="note">店のタブレットにするときは、管理画面の「この端末」から登録します。</p>
+  </div>
+</div>
+
+<div id="me" class="hidden wrap"></div>
+<div id="admin" class="hidden wrap"></div>
+<div id="ov"></div>
+
+<script>
+// ====== 設定 ======
+const STORES=['元町','ルクア','住吉','須磨パティオ','セントラルキッチン'];
+const CFG={
+  dayStartHour:6,        // 6時より前の打刻は前の日の勤務（就業開始9:00の3時間前・今の設定と同じ）
+  round:15,              // 打刻丸め15分
+  roundIn:'ceil', roundOut:'floor', roundBs:'floor', roundBe:'ceil', // 出勤は切り上げ・退勤は切り捨て（休憩は要確認）
+  dailyLimit:480,        // 1日8時間を超えた分＝法外残
+  monthly60:3600,        // 月60時間
+  minNextNo:369,
+  undoSec:10
+};
+const PINS={'元町':'1111','ルクア':'2222','住吉':'3333','須磨パティオ':'4444','セントラルキッチン':'5555','よこさん':'0000'};
+
+// ====== 保存（お試しモード：localStorage） ======
+const KEY='dakoku_trial_v1';
+let DB;
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null} if(!DB){DB=seed();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let DEV_MEM='';
+function device(){try{return localStorage.getItem('dakoku_device')||DEV_MEM}catch(e){return DEV_MEM}}
+function setDevice(s){DEV_MEM=s;try{s?localStorage.setItem('dakoku_device',s):localStorage.removeItem('dakoku_device')}catch(e){}}
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+// ====== 日付ユーティリティ ======
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const nowStr=()=>{const d=new Date();return `${ymd(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`};
+const WD='日月火水木金土';
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function workday(ts){const d=ts.slice(0,10),h=+ts.slice(11,13);return h<CFG.dayStartHour?addDays(d,-1):d}
+function minOf(ts,wd){const m=+ts.slice(11,13)*60+ +ts.slice(14,16);return ts.slice(0,10)>wd?m+1440:m}
+const hm=m=>m==null?'':`${Math.floor(m/60)}:${pad2(m%60)}`;
+const clockOf=m=>m==null?'':`${Math.floor(m/60)%24}:${pad2(m%60)}`;
+const rnd=(m,how)=>{const r=CFG.round;return how==='ceil'?Math.ceil(m/r)*r:Math.floor(m/r)*r};
+const jp=s=>{const d=new Date(s+'T12:00:00');return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+const yen=n=>(n||0).toLocaleString('ja-JP')+'円';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ====== サンプルデータ ======
+function seed(){
+  const staff=[
+    {no:2,name:'小川 裕美子',store:'元町',kind:'社員',wage:360000,teiki:0},
+    {no:39,name:'福田 明子',store:'元町',kind:'アルバイト',wage:1350,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:900}],active:true}]},
+    {no:147,name:'甲斐 綾子',store:'元町',kind:'アルバイト',wage:1400,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:600}],active:true}]},
+    {no:183,name:'川上 雄也',store:'元町',kind:'アルバイト',wage:1250,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:460}],active:true}]},
+    {no:137,name:'好村 朋栞',store:'ルクア',kind:'アルバイト',wage:1350,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:700}],active:true}]},
+    {no:155,name:'蓑田 遼',store:'ルクア',kind:'アルバイト',wage:1300,routes:[
+      {id:'r1',name:'蛍池から',hist:[{from:'2026-01-01',fare:480}],active:true},
+      {id:'r2',name:'千里中央から',hist:[{from:'2026-01-01',fare:500}],active:true},
+      {id:'r3',name:'箕面船場阪大前から',hist:[{from:'2026-01-01',fare:500}],active:true}]},
+    {no:299,name:'杉山 麟太郎',store:'住吉',kind:'アルバイト',wage:1172,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:400}],active:true}]},
+    {no:236,name:'原菜 那子',store:'セントラルキッチン',kind:'アルバイト',wage:1200,active:false,lastDay:'2026-10-31',routes:[]},
+  ].map(s=>({routes:[],active:true,joined:'2025-04-01',pin:'',...s}));
+  const punches=[];
+  const P=(no,ts,type,store,routeId)=>punches.push({id:uid(),no,ts,type,store,device:'タブレット',routeId:routeId||'',canceled:false});
+  // 11月のサンプル打刻
+  for(let d=1;d<=30;d++){
+    const day=`2026-11-${pad2(d)}`,w=new Date(day+'T12:00:00').getDay();
+    if(w!==1){ // 元町は月曜定休
+      if(d%2) {P(39,`${day}T09:52:10`,'in','元町','r1');P(39,`${day}T15:31:40`,'out','元町');}
+      if(d%3===0){P(147,`${day}T16:55:00`,'in','元町','r1');P(147,`${day}T19:00:12`,'bs','元町');P(147,`${day}T19:31:30`,'be','元町');P(147,`${day}T23:08:00`,'out','元町');}
+      if(d%2===0){P(2,`${day}T08:41:00`,'in','元町');P(2,`${day}T21:16:00`,'out','元町');}
+    }
+    if(d%3===1){const r=['r1','r2','r1','r3'][d%4];P(155,`${day}T17:20:00`,'in','ルクア',r);P(155,`${day}T22:46:00`,'out','ルクア');}
+    if(d%4===2){P(137,`${day}T10:05:00`,'in','ルクア','r1');P(137,`${day}T15:44:00`,'out','ルクア');}
+  }
+  // 退勤の押し忘れ（甲斐さん 11/30）
+  P(147,'2026-11-30T16:58:00','in','元町','r1');
+  return {staff,punches,requests:[],events:[],log:[{ts:'2026-11-30T12:00:00',who:'お試し',act:'サンプルデータを作成',detail:'11月分の打刻'}]};
+}
+
+// ====== 計算 ======
+const S=no=>DB.staff.find(s=>s.no==no);
+function fareOf(route,date){if(!route)return 0;let f=0;for(const h of route.hist)if(h.from<=date)f=h.fare;return f}
+function dayPunches(no,wd){
+  const list=DB.punches.filter(p=>p.no==no&&!p.canceled&&workday(p.ts)===wd).map(p=>({...p}));
+  DB.requests.filter(r=>r.no==no&&r.wd===wd&&r.status==='承認'&&r.type!=='note').forEach(r=>list.push({id:r.id,no,ts:r.ts,type:r.type,store:r.store||'',device:'申請',fromReq:true}));
+  return list.sort((a,b)=>a.ts<b.ts?-1:1);
+}
+function stateOf(no,wd){
+  const ps=dayPunches(no,wd);let st='none';
+  for(const p of ps){if(p.type==='in')st='work';else if(p.type==='bs')st='break';else if(p.type==='be')st='work';else if(p.type==='out')st='done'}
+  return st;
+}
+function calcDay(no,wd,cum){
+  const ps=dayPunches(no,wd);const r={wd,ps,issues:[],work:0,night:0,over:0,over60:0,nOver:0,nOver60:0,brk:0,breaks:[],fare:0,route:'',event:''};
+  const pend=DB.requests.filter(q=>q.no==no&&q.wd===wd&&q.status==='申請中');
+  if(pend.length)r.issues.push('申請中');
+  if(!ps.length)return r;
+  const inP=ps.find(p=>p.type==='in'),outP=[...ps].reverse().find(p=>p.type==='out');
+  if(!inP){r.issues.push('出勤なし');return r}
+  r.inM=minOf(inP.ts,wd);if(outP)r.outM=minOf(outP.ts,wd);
+  let bs=null;for(const p of ps){if(p.type==='bs')bs=minOf(p.ts,wd);if(p.type==='be'&&bs!=null){r.breaks.push([bs,minOf(p.ts,wd)]);bs=null}}
+  if(bs!=null)r.issues.push('休憩戻りなし');
+  if(!outP){r.issues.push('退勤なし')}
+  if(ps.some(p=>p.fromReq||p.edited))r.issues.push('修正あり');
+  // 交通費
+  const s=S(no);const ev=DB.events.find(e=>e.date===wd&&e.nos.includes(+no));
+  if(ev){r.fare=ev.fare;r.route=ev.place+'（催事）';r.event=ev.place}
+  else if(s&&s.routes.length){const act=s.routes.filter(x=>x.active||x.id===inP.routeId);const rt=s.routes.find(x=>x.id===inP.routeId)||act[0];if(rt){r.fare=fareOf(rt,wd);r.route=rt.name}}
+  if(!outP||bs!=null)return r;
+  const a=rnd(r.inM,CFG.roundIn),b=rnd(r.outM,CFG.roundOut);r.rin=a;r.rout=b;
+  const br=r.breaks.map(([x,y])=>[rnd(x,CFG.roundBs),rnd(y,CFG.roundBe)]);r.rbreaks=br;
+  let c=0;
+  for(let m=a;m<b;m++){
+    if(br.some(([x,y])=>m>=x&&m<y)){r.brk++;continue}
+    c++;r.work++;const t=m%1440,night=t<300||t>=1320;if(night)r.night++;
+    if(c>CFG.dailyLimit){cum.v++;const o60=cum.v>CFG.monthly60;if(o60)r.over60++;else r.over++;if(night){if(o60)r.nOver60++;else r.nOver++}}
+  }
+  return r;
+}
+function monthDays(ym){const [y,m]=ym.split('-').map(Number);const n=new Date(y,m,0).getDate();return Array.from({length:n},(_,i)=>`${ym}-${pad2(i+1)}`)}
+function calcMonth(no,ym){
+  const cum={v:0};const days=monthDays(ym).map(d=>calcDay(no,d,cum));
+  const t={work:0,night:0,over:0,over60:0,nOver:0,nOver60:0,fare:0,days:0,issues:0,byRoute:{}};
+  for(const d of days){if(d.ps.length&&d.ps.some(p=>p.type==='in'))t.days++;t.work+=d.work;t.night+=d.night;t.over+=d.over;t.over60+=d.over60;t.nOver+=d.nOver;t.nOver60+=d.nOver60;t.fare+=d.fare;if(d.issues.some(i=>i!=='修正あり'))t.issues++;if(d.fare){const k=d.route+'|'+d.fare;t.byRoute[k]=(t.byRoute[k]||0)+1}}
+  const s=S(no);if(s&&s.teiki)t.fare=s.teiki;
+  return {days,t};
+}
+const routeText=t=>Object.entries(t.byRoute).map(([k,n])=>{const [r,f]=k.split('|');return `${r} ${(+f).toLocaleString()}円×${n}日`}).join('／');
+
+// ====== 共通 ======
+function logIt(who,act,detail){DB.log.unshift({ts:nowStr(),who,act,detail});save()}
+function mailNote(text){toast('（本番では よこさんにメール）'+text)}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function beepErr(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,0.25].forEach(t=>{const o=c.createOscillator();o.frequency.value=330;o.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+0.18)})}catch(e){}}
+function go(v){for(const id of ['punch','home','me','admin'])document.getElementById(id).classList.add('hidden');document.getElementById('ov').innerHTML='';
+  if(v==='punch'){if(!device())return go('home');document.getElementById('punch').classList.remove('hidden');P.reset()}
+  else document.getElementById(v).classList.remove('hidden');
+  if(v==='me')ME.render();if(v==='admin')AD.render();}
+
+// ====== 打刻画面 ======
+const LABEL={in:'出勤',bs:'休憩入',be:'休憩戻',out:'退勤'};
+const SAY={in:'出勤しました',bs:'休憩に入りました',be:'休憩から戻りました',out:'退勤しました。おつかれさまでした'};
+const COLOR={in:'var(--green)',bs:'var(--yellow)',be:'#b98a00',out:'var(--blue)'};
+const P={
+  num:'',staff:null,timer:null,
+  reset(){this.num='';this.staff=null;clearTimeout(this.timer);this.renderPad()},
+  el(){return document.getElementById('pStep')},
+  renderPad(){
+    document.getElementById('pStore').textContent=device()+' の打刻端末';
+    this.el().innerHTML=`<div style="text-align:center;font-size:20px;margin-top:6px">社員番号を入れてください</div>
+      <div class="numbox" id="pNum">${esc(this.num)}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="P.key('${n}')">${n}</button>`).join('')}
+      <button onclick="P.key('C')" style="font-size:22px">消す</button><button onclick="P.key('0')">0</button><button onclick="P.ok()" style="background:#222;color:#fff;font-size:24px">次へ</button></div>`;
+  },
+  key(k){if(k==='C')this.num='';else if(this.num.length<4)this.num+=k;document.getElementById('pNum').textContent=this.num},
+  ok(){
+    const s=DB.staff.find(x=>String(x.no)===this.num);
+    if(!s||!s.active){beepErr();speak('番号が見つかりません');this.num='';this.renderPad();
+      const m=document.createElement('div');m.style.cssText='color:var(--red);font-size:22px;font-weight:700;margin-top:10px';m.textContent=!s?'この番号は登録がありません':'この番号は退職になっています。店長に確認してください';this.el().prepend(m);return}
+    this.staff=s;this.renderActs();
+  },
+  renderActs(){
+    const s=this.staff,wd=workday(nowStr()),st=stateOf(s.no,wd);
+    const stTxt={none:'まだ出勤していません',work:'出勤中です',break:'休憩中です',done:'今日はもう退勤しています'}[st];
+    const en={in:st==='none',bs:st==='work',be:st==='break',out:st==='work'||st==='break'};
+    this.el().innerHTML=`<div style="text-align:center"><div class="who">${esc(s.name)} さん</div><div class="state">${s.no}　${stTxt}</div>
+      <div class="acts">${['in','bs','be','out'].map(t=>`<button class="b-${t}" ${en[t]?'':'disabled'} onclick="P.press('${t}')">${LABEL[t]}</button>`).join('')}</div>
+      <div style="margin-top:20px"><button class="b-back" style="font-size:20px;padding:14px 30px" onclick="P.reset()">ちがう人です（戻る）</button></div></div>`;
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.reset(),30000);
+  },
+  press(type){
+    const s=this.staff,now=nowStr(),wd=workday(now),st=stateOf(s.no,wd);
+    // 押し間違いを止める
+    if(type==='in'&&st!=='none')return this.err('もう出勤しています。退勤ですか？');
+    if(type==='out'&&st==='break')return this.askTime(`休憩から戻っていません。<br>戻った時刻は？`,'be',wd,()=>this.commit('out'));
+    if(type==='in'){
+      // 前の勤務日の退勤漏れ
+      for(let i=1;i<=7;i++){const d=addDays(wd,-i);const ps=st0(s.no,d);
+        if(ps==='work'||ps==='break'){if(DB.requests.some(r=>r.no==s.no&&r.wd===d&&r.status==='申請中'))continue;
+          return this.askTime(`${jp(d)} の退勤がありません。<br>何時に帰りましたか？`,'out',d,()=>this.press('in'))}}
+      const routes=s.routes.filter(r=>r.active);const ev=DB.events.find(e=>e.date===wd&&e.nos.includes(s.no));
+      if(!ev&&routes.length>1)return this.pickRoute(routes);
+      return this.commit('in',routes[0]?.id||'');
+    }
+    this.commit(type);
+  },
+  pickRoute(routes){
+    clearTimeout(this.timer);
+    this.el().innerHTML=`<div style="text-align:center"><div class="who">${esc(this.staff.name)} さん</div><div class="state" style="font-size:26px;color:var(--ink);font-weight:700">今日はどこから来ましたか？</div>
+     <div class="routes" style="margin:0 auto">${routes.map(r=>`<button onclick="P.commit('in','${r.id}')">${esc(r.name)}</button>`).join('')}</div>
+     <div style="margin-top:20px"><button class="b-back" style="font-size:20px;padding:14px 30px" onclick="P.renderActs()">戻る</button></div></div>`;
+  },
+  askTime(html,type,wd,then){
+    clearTimeout(this.timer);const s=this.staff;
+    this.el().innerHTML=`<div class="ask"><h2>${html}</h2><div class="note">店長が確認すると直ります</div><input type="time" id="askT" value="">
+      <div class="row"><button class="btn-g" onclick="P.sendReq('${type}','${wd}')">申請する</button><button onclick="P.reset()">やめる</button></div></div>`;
+    this._then=then;
+  },
+  sendReq(type,wd){
+    const t=document.getElementById('askT').value;if(!t){beepErr();return}
+    let d=wd;if(+t.slice(0,2)<CFG.dayStartHour)d=addDays(wd,1);
+    const s=this.staff;DB.requests.push({id:uid(),no:s.no,wd,type,ts:`${d}T${t}:00`,store:device(),status:'申請中',made:nowStr(),by:'本人（'+device()+'の端末）'});
+    logIt(s.no+' '+s.name,'打刻の申請',`${jp(wd)} ${LABEL[type]} ${t}`);save();
+    this.flash('var(--yellow)',`申請しました`,`${jp(wd)} ${LABEL[type]} ${t}<br>店長が確認します`,'申請しました',()=>{this._then&&this._then()});
+  },
+  commit(type,routeId){
+    const s=this.staff,now=nowStr(),wd=workday(now);const ev=DB.events.find(e=>e.date===wd&&e.nos.includes(s.no));
+    const p={id:uid(),no:s.no,ts:now,type,store:device(),device:'タブレット',routeId:routeId||'',canceled:false};
+    DB.punches.push(p);save();
+    const rt=s.routes.find(r=>r.id===routeId);
+    const sub=`${now.slice(11,16)}　${device()}${type==='in'&&rt&&s.routes.filter(r=>r.active).length>1?'　（'+rt.name+'）':''}`;
+    const fam=s.name.split(/\s+/)[0];
+    this.flash(COLOR[type],`${esc(fam)}さん<br>${LABEL[type]}しました`,sub,`${fam}さん、${SAY[type]}`,null,p.id);
+  },
+  flash(color,big,small,voice,after,undoId){
+    clearTimeout(this.timer);speak(voice);
+    const ov=document.getElementById('ov');let sec=CFG.undoSec;
+    ov.innerHTML=`<div class="overlay" style="background:${color}"><div class="big">${big}</div><div class="small">${small}</div>
+      ${undoId?`<button id="undoB" onclick="P.undo('${undoId}')">取り消す（${sec}）</button>`:''}<button onclick="P.close()" style="margin-top:14px;font-size:18px;padding:10px 24px">閉じる</button></div>`;
+    this._after=after;
+    const tick=()=>{sec--;const b=document.getElementById('undoB');if(b)b.textContent=`取り消す（${sec}）`;if(sec<=0)return this.close();this.timer=setTimeout(tick,1000)};
+    this.timer=setTimeout(tick,1000);
+  },
+  close(){clearTimeout(this.timer);document.getElementById('ov').innerHTML='';const a=this._after;this._after=null;if(a&&this.staff){a();}else this.reset()},
+  undo(id){const p=DB.punches.find(x=>x.id===id);if(p){p.canceled=true;p.canceledAt=nowStr();const s=S(p.no);logIt(p.no+' '+s.name,'打刻の取り消し（本人・直後）',`${p.ts.replace('T',' ').slice(0,16)} ${LABEL[p.type]}`);save()}
+    clearTimeout(this.timer);speak('取り消しました');document.getElementById('ov').innerHTML=`<div class="overlay" style="background:var(--gray)"><div class="big">取り消しました</div></div>`;this.timer=setTimeout(()=>{document.getElementById('ov').innerHTML='';this._after=null;this.reset()},1800)},
+  err(msg){beepErr();speak(msg.replace(/<br>/g,''));const ov=document.getElementById('ov');
+    ov.innerHTML=`<div class="overlay" style="background:var(--red)"><div class="big" style="font-size:40px">${msg}</div><button onclick="document.getElementById('ov').innerHTML='';P.renderActs()">わかりました</button></div>`}
+};
+function st0(no,wd){return dayPunches(no,wd).length?stateOf(no,wd):'none'}
+function tickClock(){const d=new Date();const c=document.getElementById('pClock');if(c){c.textContent=`${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;document.getElementById('pDate').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`}}
+setInterval(tickClock,1000);
+
+// ====== 自分の記録（スマホ） ======
+const ME={
+  no:null,ym:null,
+  render(){
+    const el=document.getElementById('me');
+    if(!this.no){
+      el.innerHTML=`<div class="card"><h1>自分の記録</h1><div class="formrow">社員番号 <input id="mNo" inputmode="numeric" style="width:100px"> 暗証番号（4桁） <input id="mPin" type="password" inputmode="numeric" maxlength="4" style="width:100px"></div>
+        <p class="note">はじめての人は、ここで入れた4桁が自分の暗証番号になります。</p>
+        <div class="formrow"><button class="btn-p" onclick="ME.login()">見る</button><button onclick="go(device()?'punch':'home')">戻る</button></div></div>`;return}
+    const s=S(this.no);const ym=this.ym||nowStr().slice(0,7);const {days,t}=calcMonth(s.no,ym);
+    const today=workday(nowStr());const ev=DB.events.find(e=>e.date===today&&e.nos.includes(s.no));
+    let evHtml='';
+    if(ev){const st=stateOf(s.no,today);const en={in:st==='none',bs:st==='work',be:st==='break',out:st==='work'};
+      evHtml=`<div class="card" style="border:3px solid var(--green)"><h2>今日は催事の日です：${esc(ev.place)}</h2><p class="note">スマホから打刻できます。打刻した場所（位置情報）も記録します。</p>
+      <div class="acts" style="grid-template-columns:1fr 1fr">${['in','bs','be','out'].map(x=>`<button class="b-${x}" ${en[x]?'':'disabled'} onclick="ME.punch('${x}')" style="height:80px;font-size:24px">${LABEL[x]}</button>`).join('')}</div></div>`}
+    el.innerHTML=`${evHtml}<div class="card"><h1>${esc(s.name)} さんの記録</h1>
+      <div class="formrow"><input type="month" value="${ym}" onchange="ME.ym=this.value;ME.render()"><button onclick="ME.no=null;ME.render()">終わる</button></div>
+      <p>出勤 <b>${t.days}日</b>　実労働 <b>${hm(t.work)}</b>　深夜 <b>${hm(t.night)}</b>　交通費 <b>${yen(t.fare)}</b><br><span class="note">${esc(routeText(t))}</span></p>
+      <div class="scroll"><table><tr><th>日</th><th>出勤</th><th>退勤</th><th>休憩</th><th>実労働</th><th>交通費</th><th></th></tr>
+      ${days.filter(d=>d.ps.length||d.issues.length).map(d=>`<tr><td>${jp(d.wd)}</td><td>${clockOf(d.inM)}</td><td>${clockOf(d.outM)}</td><td>${hm(d.brk)}</td><td class="n">${d.work?hm(d.work):''}</td><td class="n">${d.fare?yen(d.fare):''}</td>
+        <td>${d.issues.map(i=>`<span class="tag ${i==='修正あり'?'t-blu':i==='申請中'?'t-yel':'t-red'}">${i}</span>`).join('')} <button class="btn-s" onclick="ME.note('${d.wd}')">おかしい</button></td></tr>`).join('')}</table></div></div>`;
+  },
+  login(){const no=document.getElementById('mNo').value.trim(),pin=document.getElementById('mPin').value.trim();const s=S(no);
+    if(!s||!s.active)return toast('番号が見つかりません');if(!/^\d{4}$/.test(pin))return toast('暗証番号は4桁の数字です');
+    if(!s.pin){s.pin=pin;save();toast('暗証番号を登録しました')}else if(s.pin!==pin)return toast('暗証番号がちがいます');
+    this.no=s.no;this.render()},
+  note(wd){const t=prompt(`${jp(wd)} のどこがおかしいですか？（店長に届きます）`);if(!t)return;const s=S(this.no);
+    DB.requests.push({id:uid(),no:s.no,wd,type:'note',text:t,status:'申請中',made:nowStr(),by:'本人（スマホ）'});logIt(s.no+' '+s.name,'おかしい日の連絡',`${jp(wd)} ${t}`);save();toast('店長に知らせました');this.render()},
+  punch(type){const s=S(this.no),now=nowStr(),wd=workday(now),ev=DB.events.find(e=>e.date===wd&&e.nos.includes(s.no));
+    const done=(geo)=>{DB.punches.push({id:uid(),no:s.no,ts:now,type,store:ev.store,device:'スマホ（催事）',place:ev.place,geo,routeId:'',canceled:false});save();
+      speak(`${s.name.split(/\s+/)[0]}さん、${SAY[type]}`);toast(`${LABEL[type]}しました（${now.slice(11,16)}・${ev.place}）${geo?'':'・位置なし'}`);this.render()};
+    if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>done(`${p.coords.latitude.toFixed(4)},${p.coords.longitude.toFixed(4)}`),()=>done(''),{timeout:5000});else done('')}
+};
+
+// ====== 管理画面 ======
+const AD={
+  who:null,tab:'list',ym:null,detail:null,
+  scope(){return this.who==='よこさん'?STORES:[this.who]},
+  visible(){return DB.staff.filter(s=>this.scope().includes(s.store))},
+  render(){
+    const el=document.getElementById('admin');
+    if(!this.who){el.innerHTML=`<div class="card"><h1>管理画面</h1><div class="formrow"><select id="aWho">${[...STORES.map(s=>`<option>${s}</option>`),'<option>よこさん</option>'].join('')}</select>
+      暗証番号 <input id="aPin" type="password" inputmode="numeric" style="width:110px"><button class="btn-p" onclick="AD.login()">入る</button><button onclick="go(device()?'punch':'home')">戻る</button></div>
+      <p class="note">お試しの暗証番号：元町 1111／ルクア 2222／住吉 3333／須磨パティオ 4444／セントラルキッチン 5555／よこさん 0000</p></div>`;return}
+    const pend=DB.requests.filter(r=>r.status==='申請中'&&this.visible().some(s=>s.no==r.no)).length;
+    const T=[['list','月の一覧'],['req',`申請${pend?`（${pend}）`:''}`],['staff','スタッフ'],['event','催事'],['log','変更の記録'],['close','締め・CSV'],['dev','この端末']];
+    el.innerHTML=`<div class="formrow noprint" style="justify-content:space-between"><h1 style="margin:0">管理画面：${esc(this.who==='よこさん'?'よこさん（全店）':this.who+' 店長')}</h1>
+      <div><button onclick="AD.who=null;go(device()?'punch':'home')">終わる</button></div></div>
+      <div class="tabs noprint">${T.map(([k,l])=>`<button class="${this.tab===k?'on':''}" onclick="AD.tab='${k}';AD.detail=null;AD.render()">${l}</button>`).join('')}</div><div id="aBody"></div>`;
+    this['t_'+this.tab]();
+  },
+  login(){const w=document.getElementById('aWho').value,p=document.getElementById('aPin').value;if(PINS[w]!==p)return toast('暗証番号がちがいます');this.who=w;this.tab='list';this.ym=null;this.render()},
+  body(h){document.getElementById('aBody').innerHTML=h},
+  ymSel(){const ym=this.ym||nowStr().slice(0,7);return `<input type="month" value="${ym}" onchange="AD.ym=this.value;AD.render()">`},
+  // ---- 月の一覧
+  t_list(){
+    const ym=this.ym||nowStr().slice(0,7);
+    if(this.detail)return this.t_detail();
+    const rows=this.visible().filter(s=>s.active||DB.punches.some(p=>p.no==s.no&&p.ts.startsWith(ym))).sort((a,b)=>a.no-b.no).map(s=>{const {t}=calcMonth(s.no,ym);return {s,t}});
+    this.body(`<div class="card"><div class="formrow">${this.ymSel()}<span class="note">名前を押すと日ごとの打刻が出ます。赤＝打刻漏れ、黄＝申請中</span></div><div class="scroll"><table>
+      <tr><th>番号</th><th>氏名</th><th>店舗</th><th>出勤日数</th><th>実労働</th><th>深夜</th><th>8時間超</th><th>交通費</th><th>経路の内訳</th><th></th></tr>
+      ${rows.map(({s,t})=>`<tr class="clickable ${s.active?'':'retired'}" onclick="AD.detail=${s.no};AD.render()"><td>${s.no}</td><td>${esc(s.name)}${s.active?'':' <span class="tag t-gry">退職</span>'}</td><td>${s.store}</td><td class="n">${t.days}</td><td class="n">${hm(t.work)}</td><td class="n">${hm(t.night)}</td><td class="n">${hm(t.over+t.over60)}</td><td class="n">${yen(t.fare)}</td><td class="note">${esc(s.teiki?'定期（月額）':routeText(t))}</td><td>${t.issues?`<span class="tag t-red">要確認 ${t.issues}日</span>`:''}</td></tr>`).join('')}
+      </table></div></div>`);
+  },
+  t_detail(){
+    const s=S(this.detail),ym=this.ym||nowStr().slice(0,7);const {days,t}=calcMonth(s.no,ym);
+    this.body(`<div class="card"><div class="formrow"><button onclick="AD.detail=null;AD.render()">← 一覧へ</button>${this.ymSel()}</div>
+      <h2>${s.no} ${esc(s.name)}（${s.store}）</h2><p>出勤 ${t.days}日／実労働 ${hm(t.work)}／深夜 ${hm(t.night)}／交通費 ${yen(t.fare)}　<span class="note">${esc(routeText(t))}</span></p>
+      <div class="scroll"><table><tr><th>日</th><th>打刻（押した時刻）</th><th>計算に使う時刻</th><th>休憩</th><th>実労働</th><th>深夜</th><th>交通費</th><th>状態</th><th></th></tr>
+      ${days.map(d=>`<tr><td>${jp(d.wd)}</td><td>${d.ps.map(p=>`${LABEL[p.type]} ${p.ts.slice(11,16)}${p.device!=='タブレット'?`<span class="tag t-blu">${esc(p.device)}</span>`:''}${p.store&&p.store!==s.store?`<span class="tag t-gry">${esc(p.store)}</span>`:''}`).join('<br>')}</td>
+        <td>${d.rin!=null?`${clockOf(d.rin)}〜${clockOf(d.rout)}`:''}</td><td class="n">${d.brk?hm(d.brk):''}</td><td class="n">${d.work?hm(d.work):''}</td><td class="n">${d.night?hm(d.night):''}</td><td>${d.fare?yen(d.fare)+'<br><span class="note">'+esc(d.route)+'</span>':''}</td>
+        <td>${d.issues.map(i=>`<span class="tag ${i==='修正あり'?'t-blu':i==='申請中'?'t-yel':'t-red'}">${i}</span>`).join('')}</td>
+        <td><button class="btn-s noprint" onclick="AD.addPunch(${s.no},'${d.wd}')">打刻を足す</button>${d.ps.filter(p=>!p.fromReq).map(p=>`<button class="btn-s noprint" onclick="AD.delPunch('${p.id}')">${LABEL[p.type]}を消す</button>`).join('')}</td></tr>`).join('')}
+      </table></div><p class="note">直した打刻は「修正あり」と出て、だれが直したかは「変更の記録」に残ります。</p></div>`);
+  },
+  addPunch(no,wd){const ty=prompt('どの打刻を足しますか？ 出勤／休憩入／休憩戻／退勤');const type=Object.keys(LABEL).find(k=>LABEL[k]===ty);if(!type)return;
+    const t=prompt('時刻（例 22:30）');if(!/^\d{1,2}:\d{2}$/.test(t||''))return;let d=wd;const [h,m]=t.split(':');if(+h<CFG.dayStartHour)d=addDays(wd,1);
+    DB.punches.push({id:uid(),no,ts:`${d}T${pad2(h)}:${m}:00`,type,store:S(no).store,device:'管理画面',edited:true,routeId:'',canceled:false});
+    logIt(this.who,'打刻を足した',`${no} ${S(no).name} ${jp(wd)} ${ty} ${t}`);this.render()},
+  delPunch(id){const p=DB.punches.find(x=>x.id===id);if(!confirm(`${LABEL[p.type]} ${p.ts.slice(11,16)} を取り消しますか？（記録には残ります）`))return;p.canceled=true;
+    logIt(this.who,'打刻を取り消した',`${p.no} ${S(p.no).name} ${p.ts.replace('T',' ').slice(0,16)} ${LABEL[p.type]}`);this.render()},
+  // ---- 申請
+  t_req(){
+    const rs=DB.requests.filter(r=>this.visible().some(s=>s.no==r.no)).sort((a,b)=>a.made<b.made?1:-1);
+    this.body(`<div class="card"><h2>申請・連絡</h2><div class="scroll"><table><tr><th>受付</th><th>番号・氏名</th><th>日</th><th>内容</th><th>状態</th><th></th></tr>
+      ${rs.map(r=>`<tr><td>${r.made.replace('T',' ').slice(5,16)}</td><td>${r.no} ${esc(S(r.no).name)}</td><td>${jp(r.wd)}</td><td>${r.type==='note'?'おかしい日の連絡：'+esc(r.text):`${LABEL[r.type]} ${r.ts.slice(11,16)} を足す`}<br><span class="note">${esc(r.by)}</span></td>
+       <td>${r.status==='申請中'?'<span class="tag t-yel">申請中</span>':`<span class="tag t-gry">${r.status}</span><br><span class="note">${esc(r.doneBy||'')}</span>`}</td>
+       <td>${r.status==='申請中'?(r.type==='note'?`<button class="btn-s" onclick="AD.reqDo('${r.id}','確認済み')">確認済みにする</button>`:`<button class="btn-s btn-g" onclick="AD.reqDo('${r.id}','承認')">承認</button> <button class="btn-s" onclick="AD.reqDo('${r.id}','却下')">却下</button>`):''}</td></tr>`).join('')||'<tr><td colspan=6 class="note">申請はありません</td></tr>'}
+      </table></div><p class="note">締めの日に申請中が残っていると、よこさんに知らせます。</p></div>`)},
+  reqDo(id,st){const r=DB.requests.find(x=>x.id===id);r.status=st;r.doneBy=this.who+' '+nowStr().replace('T',' ').slice(5,16);logIt(this.who,'申請を'+st,`${r.no} ${S(r.no).name} ${jp(r.wd)} ${r.type==='note'?r.text:LABEL[r.type]+' '+r.ts.slice(11,16)}`);this.render()},
+  // ---- スタッフ
+  t_staff(){
+    const list=this.visible().sort((a,b)=>(b.active-a.active)||(a.no-b.no));
+    const nextNo=Math.max(CFG.minNextNo,...DB.staff.map(s=>s.no+1));
+    const quiet=list.filter(s=>s.active&&s.kind!=='社員'&&!DB.punches.some(p=>p.no==s.no&&!p.canceled&&p.ts>=addDays(nowStr().slice(0,10),-60)));
+    this.body(`${quiet.length?`<div class="card" style="border-left:5px solid var(--yellow)">2か月打刻がない人がいます。辞めていれば「退職にする」を押してください：${quiet.map(s=>`${s.no} ${esc(s.name)}`).join('、')}</div>`:''}
+      <div class="card noprint"><h2>新しい人を登録</h2><div class="formrow">番号 <input id="nNo" value="${nextNo}" style="width:80px"> 氏名 <input id="nName" placeholder="姓 名（例：山田 花子）" style="width:200px">
+      店舗 <select id="nStore">${this.scope().map(s=>`<option>${s}</option>`).join('')}</select> <select id="nKind"><option>アルバイト</option><option>社員</option></select></div>
+      <div class="formrow">交通費（1日の往復） 経路の名前 <input id="nRoute" value="自宅から" style="width:160px"> 金額 <input id="nFare" inputmode="numeric" style="width:90px">円　<button class="btn-p" onclick="AD.addStaff()">登録</button></div>
+      <p class="note">氏名は給与ソフトと同じ書き方で。登録するとよこさんにメールが届き、その日から打刻できます。</p></div>
+      <div class="card"><div class="formrow" style="justify-content:space-between"><h2 style="margin:0">スタッフ一覧</h2><button class="noprint" onclick="AD.printNos()">番号表を印刷</button></div><div class="scroll"><table>
+      <tr><th>番号</th><th>氏名</th><th>店舗</th><th>区分</th><th>交通費の経路</th><th>状態</th><th class="noprint"></th></tr>
+      ${list.map(s=>`<tr class="${s.active?'':'retired'}"><td>${s.no}</td><td>${esc(s.name)}</td><td>${s.store}</td><td>${s.kind}</td>
+        <td>${s.routes.map(r=>`<span class="tag ${r.active?'t-grn':'t-gry'}">${esc(r.name)} ${fareOf(r,'9999-12-31').toLocaleString()}円${r.active?'':'（使わない）'}</span> ${r.active?`<button class="btn-s noprint" onclick="AD.fare(${s.no},'${r.id}')">金額変更</button><button class="btn-s noprint" onclick="AD.offRoute(${s.no},'${r.id}')">使わない</button>`:''}`).join('<br>')}
+          ${s.active?`<br><button class="btn-s noprint" onclick="AD.addRoute(${s.no})">＋経路を追加</button>`:''}</td>
+        <td>${s.active?'在籍':`退職（最終 ${s.lastDay?jp(s.lastDay):''}）`}</td>
+        <td class="noprint">${s.active?`<button class="btn-s btn-r" onclick="AD.retire(${s.no})">退職にする</button>`:`<button class="btn-s" onclick="AD.back(${s.no})">在籍に戻す</button>`}</td></tr>`).join('')}
+      </table></div></div>`)},
+  addStaff(){const no=+document.getElementById('nNo').value,name=document.getElementById('nName').value.trim().replace(/　/g,' '),store=document.getElementById('nStore').value,kind=document.getElementById('nKind').value;
+    const rn=document.getElementById('nRoute').value.trim(),fare=+document.getElementById('nFare').value||0;
+    if(!no||!name)return toast('番号と氏名を入れてください');if(DB.staff.some(s=>s.no===no))return toast('この番号はもう使われています');
+    const same=DB.staff.find(s=>s.name.replace(/\s/g,'')===name.replace(/\s/g,''));if(same&&!confirm(`同じ名前の人がいます（${same.no} ${same.name}・${same.active?'在籍':'退職'}）。出戻りなら「在籍に戻す」を使ってください。それでも登録しますか？`))return;
+    const s={no,name,store,kind,active:true,joined:nowStr().slice(0,10),pin:'',wage:0,routes:fare?[{id:'r1',name:rn||'自宅から',hist:[{from:nowStr().slice(0,10),fare}],active:true}]:[]};
+    DB.staff.push(s);logIt(this.who,'新しい人を登録',`${no} ${name}（${store}・${kind}）${fare?` 交通費 ${rn} ${fare}円`:''}`);mailNote(`${store}で ${no} ${name} さんが登録されました`);this.render()},
+  retire(no){const s=S(no);const d=prompt(`${s.no} ${s.name} さんを退職にします。最終出勤日は？（例 2026-12-20）`,nowStr().slice(0,10));if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;
+    s.active=false;s.lastDay=d;logIt(this.who,'退職にした',`${s.no} ${s.name}（${s.store}）最終出勤 ${jp(d)}`);mailNote(`${s.store}で ${s.no} ${s.name} さんが退職になりました（最終出勤 ${jp(d)}）`);this.render()},
+  back(no){const s=S(no);if(!confirm(`${s.no} ${s.name} さんを在籍に戻しますか？`))return;s.active=true;s.lastDay='';logIt(this.who,'在籍に戻した',`${s.no} ${s.name}`);mailNote(`${s.no} ${s.name} さんが在籍に戻りました`);this.render()},
+  addRoute(no){const s=S(no);const n=prompt('経路の名前（例：千里中央から）');if(!n)return;const f=+prompt('1日の交通費（円）');if(!f)return;
+    s.routes.push({id:'r'+uid(),name:n,hist:[{from:nowStr().slice(0,10),fare:f}],active:true});logIt(this.who,'交通費の経路を追加',`${s.no} ${s.name} ${n} ${f}円`);mailNote(`${s.store}で ${s.no} ${s.name} さんに ${n} ${f}円 が追加されました`);this.render()},
+  fare(no,id){const s=S(no),r=s.routes.find(x=>x.id===id);const f=+prompt(`${r.name} の新しい金額（今日から先に効きます）`,fareOf(r,'9999-12-31'));if(!f)return;const old=fareOf(r,'9999-12-31');
+    r.hist.push({from:nowStr().slice(0,10),fare:f});logIt(this.who,'交通費の金額を変更',`${s.no} ${s.name} ${r.name} ${old}円→${f}円（${jp(nowStr().slice(0,10))}から）`);mailNote(`${s.no} ${s.name} さんの ${r.name} が ${old}円→${f}円 になりました`);this.render()},
+  offRoute(no,id){const s=S(no),r=s.routes.find(x=>x.id===id);if(!confirm(`${r.name} を使わないにしますか？（過去の記録は残ります）`))return;r.active=false;logIt(this.who,'交通費の経路を使わないにした',`${s.no} ${s.name} ${r.name}`);this.render()},
+  printNos(){const list=this.visible().filter(s=>s.active).sort((a,b)=>a.no-b.no);const w=window.open('','_blank');if(!w)return toast('ポップアップを許可してください');
+    w.document.write(`<title>番号表</title><style>body{font-family:sans-serif}td{border:1px solid #999;padding:6px 14px;font-size:20px}</style><h2>${esc(this.scope().join('・'))} 社員番号表</h2><table>${list.map(s=>`<tr><td><b>${s.no}</b></td><td>${esc(s.name)}</td></tr>`).join('')}</table><script>print()<\/script>`)},
+  // ---- 催事
+  t_event(){
+    const evs=DB.events.filter(e=>this.scope().includes(e.store)).sort((a,b)=>a.date<b.date?1:-1);
+    const ppl=this.visible().filter(s=>s.active).sort((a,b)=>a.no-b.no);
+    this.body(`<div class="card noprint"><h2>催事を登録</h2><p class="note">登録した日・登録した人だけ、自分のスマホから打刻できます。</p>
+      <div class="formrow">日 <input type="date" id="eFrom" value="${nowStr().slice(0,10)}"> 〜 <input type="date" id="eTo" value="${nowStr().slice(0,10)}"> 場所 <input id="ePlace" placeholder="例：阪急うめだ催事" style="width:200px"> その日の交通費 <input id="eFare" inputmode="numeric" style="width:90px">円</div>
+      <div class="formrow">${ppl.map(s=>`<label style="white-space:nowrap"><input type="checkbox" class="eNo" value="${s.no}"> ${s.no} ${esc(s.name)}</label>`).join(' ')}</div>
+      <button class="btn-p" onclick="AD.addEvent()">登録</button></div>
+      <div class="card"><h2>登録した催事</h2><table><tr><th>日</th><th>場所</th><th>人</th><th>交通費</th></tr>${evs.map(e=>`<tr><td>${jp(e.date)}</td><td>${esc(e.place)}</td><td>${e.nos.map(n=>esc(S(n).name)).join('、')}</td><td>${yen(e.fare)}</td></tr>`).join('')||'<tr><td colspan=4 class="note">まだありません</td></tr>'}</table></div>`)},
+  addEvent(){const f=document.getElementById('eFrom').value,t=document.getElementById('eTo').value,pl=document.getElementById('ePlace').value.trim(),fare=+document.getElementById('eFare').value||0;
+    const nos=[...document.querySelectorAll('.eNo:checked')].map(x=>+x.value);if(!f||!pl||!nos.length)return toast('日・場所・人を入れてください');
+    for(let d=f;d<=(t||f);d=addDays(d,1))DB.events.push({id:uid(),date:d,place:pl,store:this.who==='よこさん'?S(nos[0]).store:this.who,nos,fare});
+    logIt(this.who,'催事を登録',`${pl} ${jp(f)}〜${jp(t||f)} ${nos.map(n=>S(n).name).join('、')} 交通費${fare}円`);this.render()},
+  // ---- 変更の記録
+  t_log(){const f=this._lf||'';const ls=DB.log.filter(l=>!f||l.act.includes(f));
+    this.body(`<div class="card"><div class="formrow"><select onchange="AD._lf=this.value;AD.render()">${[['','すべて'],['退職','退職'],['登録','新しい人'],['交通費','交通費'],['打刻','打刻の修正・取り消し'],['申請','申請']].map(([v,l])=>`<option value="${v}" ${f===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <table><tr><th>日時</th><th>だれが</th><th>何を</th><th>内容</th></tr>${ls.map(l=>`<tr><td>${l.ts.replace('T',' ').slice(0,16)}</td><td>${esc(l.who)}</td><td>${esc(l.act)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div>`)},
+  // ---- 締め・CSV
+  t_close(){
+    const ym=this.ym||(()=>{const d=new Date();d.setDate(0);return ymd(d).slice(0,7)})();
+    const all=DB.staff.filter(s=>this.scope().includes(s.store));
+    const issues=[];all.forEach(s=>{const {days}=calcMonth(s.no,ym);days.forEach(d=>{const bad=d.issues.filter(i=>i!=='修正あり');if(bad.length)issues.push(`${s.no} ${s.name} ${jp(d.wd)}：${bad.join('・')}`)})});
+    const joined=all.filter(s=>s.joined&&s.joined.startsWith(ym)),left=all.filter(s=>s.lastDay&&s.lastDay.startsWith(ym));
+    this.body(`<div class="card"><h2>締め・CSV</h2><div class="formrow">月 <input type="month" value="${ym}" onchange="AD.ym=this.value;AD.render()"></div>
+      ${issues.length?`<div style="border-left:5px solid var(--red);padding:6px 10px;background:#fff5f5"><b>直すところが ${issues.length}件 あります</b>（直してから締めてください）<br><span class="note">${issues.slice(0,30).map(esc).join('<br>')}</span></div>`:'<p class="tag t-grn">打刻漏れ・申請中はありません</p>'}
+      <h2 style="margin-top:14px">今月の入退職</h2><p>入った人：${joined.map(s=>`${s.no} ${esc(s.name)}（${s.store}）`).join('、')||'なし'}<br>辞めた人：${left.map(s=>`${s.no} ${esc(s.name)}（${s.store}・最終 ${jp(s.lastDay)}）`).join('、')||'なし'}</p>
+      <div class="formrow"><button class="btn-p" onclick="AD.csvShukei('${ym}')">集計表CSV（今と同じ形）</button><button class="btn-p" onclick="AD.csvFare('${ym}')">交通費CSV</button></div>
+      <p class="note">集計表CSVは、フリーウェイの「${ym.replace('-','年').replace(/^(\d+年)0?/,'$1')}月度集計表.csv」と同じ列です。本番ではShift-JISで書き出し、そのまま「給与月次集計」スキルで使えます（お試しではUTF-8）。</p></div>`)},
+  download(name,text){const b=new Blob(['﻿'+text],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()},
+  csvShukei(ym){
+    const H='部署,社員番号,氏名,年,月,日,曜,出勤,退勤,就業時間開始,就業時間終了,所定労働,実労働,所定外,法外残,法外残60,深夜労働,深夜残業,深夜残業60,休日労働,休日深夜,休憩,休憩１,休憩２,休憩３,休憩４,休憩５,遅刻,早退,有給,特休,欠勤,休労,所労,メモ';
+    const out=[H];const [y,m]=ym.split('-').map(Number);
+    DB.staff.filter(s=>this.scope().includes(s.store)&&(s.active||(s.lastDay||'')>=ym+'-01')).sort((a,b)=>a.no-b.no).forEach(s=>{
+      calcMonth(s.no,ym).days.forEach(d=>{const dt=new Date(d.wd+'T12:00:00');const base=['㈱シングレイ',s.no,s.name,y,m,dt.getDate(),WD[dt.getDay()]];
+        if(d.rin==null){out.push(base.join(','));return}
+        const b=d.rbreaks.map(([a,c])=>hm(c-a));
+        out.push([...base,clockOf(d.rin),clockOf(d.rout),'9:00','22:00','8:00',hm(d.work),'0:00',hm(d.over),hm(d.over60),hm(d.night),hm(d.nOver),hm(d.nOver60),'0:00','0:00',hm(d.brk),b[0]||'0:00',b[1]||'0:00',b[2]||'0:00',b[3]||'0:00',b[4]||'0:00','0:00','0:00','','','','','',''].join(','))})});
+    this.download(`${y}年${m}月度集計表_打刻アプリ.csv`,out.join('\r\n'));logIt(this.who,'集計表CSVを書き出し',ym)},
+  csvFare(ym){const out=['社員番号,氏名,店舗,出勤日数,交通費合計,内訳'];
+    DB.staff.filter(s=>this.scope().includes(s.store)).sort((a,b)=>a.no-b.no).forEach(s=>{const {t}=calcMonth(s.no,ym);if(!t.days&&!s.teiki)return;out.push([s.no,s.name,s.store,t.days,t.fare,'"'+(s.teiki?'定期':routeText(t))+'"'].join(','))});
+    const [y,m]=ym.split('-').map(Number);this.download(`${y}年${m}月 交通費_打刻アプリ.csv`,out.join('\r\n'));logIt(this.who,'交通費CSVを書き出し',ym)},
+  // ---- この端末
+  t_dev(){const d=device();
+    this.body(`<div class="card"><h2>この端末</h2><p>今：<b>${d?d+' の打刻用':'打刻用に登録されていません'}</b></p>
+      <div class="formrow">${this.scope().map(s=>`<button class="btn-p" onclick="AD.setDev('${s}')">${s} の打刻用にする</button>`).join('')}${d?'<button onclick="AD.setDev(\'\')">登録をやめる</button>':''}</div>
+      <p class="note">登録した端末で押した打刻は、すべてその店の分として記録されます。登録していない端末（スマホなど）では打刻ボタンが出ません（催事の日を除く）。</p>
+      <hr><p class="note">お試し用：<button class="btn-s" onclick="if(confirm('お試しのデータを最初に戻しますか？')){localStorage.removeItem(KEY);load();AD.render();toast('最初に戻しました')}">データを最初に戻す</button></p></div>`)},
+  setDev(s){setDevice(s);logIt(this.who,s?'端末を登録':'端末の登録をやめた',s||'');toast(s?`この端末は ${s} の打刻用になりました`:'登録をやめました');this.render()}
+};
+
+load();
+// 入口：#tablet＝店のタブレット　#me＝スタッフのスマホ　#admin＝店長・よこさん
+const ENTRY=(location.hash||'').replace('#','');
+if(ENTRY==='tablet'||!ENTRY){try{if(!device()&&!localStorage.getItem('dakoku_device_init')){setDevice('元町');localStorage.setItem('dakoku_device_init','1')}}catch(e){setDevice('元町')}}
+tickClock();
+if(ENTRY==='me')go('me');else if(ENTRY==='admin')go('admin');else go(device()?'punch':'home');
+</script>
+</body>
+</html>

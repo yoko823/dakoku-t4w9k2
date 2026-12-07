@@ -142,17 +142,17 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 // ====== サンプルデータ ======
 function seed(){
   const staff=[
-    {no:2,name:'小川 裕美子',store:'元町',kind:'社員',wage:360000,teiki:0},
-    {no:39,name:'福田 明子',store:'元町',kind:'アルバイト',wage:1350,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:900}],active:true}]},
-    {no:147,name:'甲斐 綾子',store:'元町',kind:'アルバイト',wage:1400,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:600}],active:true}]},
-    {no:183,name:'川上 雄也',store:'元町',kind:'アルバイト',wage:1250,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:460}],active:true}]},
-    {no:137,name:'好村 朋栞',store:'ルクア',kind:'アルバイト',wage:1350,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:700}],active:true}]},
-    {no:155,name:'蓑田 遼',store:'ルクア',kind:'アルバイト',wage:1300,routes:[
+    {no:2,name:'見本 社員',store:'元町',kind:'社員',wage:300000,teiki:0},
+    {no:39,name:'見本 はな',store:'元町',kind:'アルバイト',wage:1350,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:900}],active:true}]},
+    {no:147,name:'見本 さくら',store:'元町',kind:'アルバイト',wage:1400,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:600}],active:true}]},
+    {no:183,name:'見本 たろう',store:'元町',kind:'アルバイト',wage:1250,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:460}],active:true}]},
+    {no:137,name:'見本 ゆき',store:'ルクア',kind:'アルバイト',wage:1350,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:700}],active:true}]},
+    {no:155,name:'見本 りょう',store:'ルクア',kind:'アルバイト',wage:1300,routes:[
       {id:'r1',name:'蛍池から',hist:[{from:'2026-01-01',fare:480}],active:true},
       {id:'r2',name:'千里中央から',hist:[{from:'2026-01-01',fare:500}],active:true},
       {id:'r3',name:'箕面船場阪大前から',hist:[{from:'2026-01-01',fare:500}],active:true}]},
-    {no:299,name:'杉山 麟太郎',store:'住吉',kind:'アルバイト',wage:1172,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:400}],active:true}]},
-    {no:236,name:'原菜 那子',store:'セントラルキッチン',kind:'アルバイト',wage:1200,active:false,lastDay:'2026-10-31',routes:[]},
+    {no:299,name:'見本 けん',store:'住吉',kind:'アルバイト',wage:1172,routes:[{id:'r1',name:'自宅から',hist:[{from:'2026-01-01',fare:400}],active:true}]},
+    {no:236,name:'見本 なな',store:'セントラルキッチン',kind:'アルバイト',wage:1200,active:false,lastDay:'2026-10-31',routes:[]},
   ].map(s=>({routes:[],active:true,joined:'2025-04-01',pin:'',...s}));
   const punches=[];
   const P=(no,ts,type,store,routeId)=>punches.push({id:uid(),no,ts,type,store,device:'タブレット',routeId:routeId||'',canceled:false});
@@ -167,7 +167,7 @@ function seed(){
     if(d%3===1){const r=['r1','r2','r1','r3'][d%4];P(155,`${day}T17:20:00`,'in','ルクア',r);P(155,`${day}T22:46:00`,'out','ルクア');}
     if(d%4===2){P(137,`${day}T10:05:00`,'in','ルクア','r1');P(137,`${day}T15:44:00`,'out','ルクア');}
   }
-  // 退勤の押し忘れ（甲斐さん 11/30）
+  // 退勤の押し忘れ（さくらさん 11/30）
   P(147,'2026-11-30T16:58:00','in','元町','r1');
   return {staff,punches,requests:[],events:[],log:[{ts:'2026-11-30T12:00:00',who:'お試し',act:'サンプルデータを作成',detail:'11月分の打刻'}]};
 }
